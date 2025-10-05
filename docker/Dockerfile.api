@@ -1,0 +1,22 @@
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Install Docker CLI to execute commands on gobgp container
+RUN apk add --no-cache docker-cli
+
+# Copy package files
+COPY backend/api/package*.json ./
+
+# Install dependencies
+RUN npm install
+
+# Copy application files
+COPY backend/api/ ./
+
+# Set gobgp server address
+ENV GOBGP_API_HOSTS=gobgp:50051
+
+EXPOSE 8080
+
+CMD ["npm", "start"]

@@ -1,0 +1,26 @@
+FROM golang:1.23-alpine AS builder
+
+RUN apk add --no-cache git
+
+WORKDIR /app
+
+# Install GoBGP
+RUN go install github.com/osrg/gobgp/v3/cmd/gobgp@latest && \
+    go install github.com/osrg/gobgp/v3/cmd/gobgpd@latest
+
+FROM alpine:latest
+
+RUN apk add --no-cache ca-certificates
+
+COPY --from=builder /go/bin/gobgp /usr/local/bin/
+COPY --from=builder /go/bin/gobgpd /usr/local/bin/
+
+# Create config directory
+RUN mkdir -p /etc/gobgp
+
+# Copy GoBGP configuration
+COPY docker/gobgpd.conf /etc/gobgp/gobgpd.conf
+
+EXPOSE 50051 179
+
+CMD ["gobgpd", "-f", "/etc/gobgp/gobgpd.conf", "--api-hosts=0.0.0.0:50051"]

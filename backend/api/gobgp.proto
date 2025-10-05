@@ -1,0 +1,119 @@
+syntax = "proto3";
+
+package apipb;
+
+option go_package = "github.com/osrg/gobgp/v3/api;apipb";
+
+service GobgpApi {
+    rpc AddPeer(AddPeerRequest) returns (AddPeerResponse) {}
+    rpc DeletePeer(DeletePeerRequest) returns (DeletePeerResponse) {}
+    rpc ListPeer(ListPeerRequest) returns (stream ListPeerResponse) {}
+    rpc AddPath(AddPathRequest) returns (AddPathResponse) {}
+    rpc DeletePath(DeletePathRequest) returns (DeletePathResponse) {}
+    rpc ListPath(ListPathRequest) returns (stream ListPathResponse) {}
+}
+
+message Peer {
+    PeerConf conf = 1;
+    PeerState state = 2;
+}
+
+message PeerConf {
+    string neighbor_address = 1;
+    uint32 peer_as = 2;
+    uint32 local_as = 3;
+}
+
+message PeerState {
+    string session_state = 1;
+    string admin_state = 2;
+}
+
+message AddPeerRequest {
+    Peer peer = 1;
+}
+
+message AddPeerResponse {}
+
+message DeletePeerRequest {
+    string address = 1;
+}
+
+message DeletePeerResponse {}
+
+message ListPeerRequest {}
+
+message ListPeerResponse {
+    Peer peer = 1;
+}
+
+message Family {
+    uint32 afi = 1;
+    uint32 safi = 2;
+}
+
+message Path {
+    IPAddressPrefix nlri = 1;
+    repeated PathAttribute pattrs = 2;
+    bool best = 3;
+}
+
+message IPAddressPrefix {
+    string prefix = 1;
+    uint32 prefix_len = 2;
+}
+
+message PathAttribute {
+    oneof value {
+        OriginAttribute origin = 1;
+        string next_hop = 2;
+        AsPathAttribute as_path = 3;
+        uint32 local_pref = 4;
+        uint32 med = 5;
+        CommunitiesAttribute communities = 6;
+    }
+}
+
+message OriginAttribute {
+    uint32 value = 1;
+}
+
+message AsPathAttribute {
+    repeated AsSegment segments = 1;
+}
+
+message AsSegment {
+    uint32 type = 1;
+    repeated uint32 numbers = 2;
+}
+
+message CommunitiesAttribute {
+    repeated string communities = 1;
+}
+
+message AddPathRequest {
+    Path path = 1;
+}
+
+message AddPathResponse {}
+
+message DeletePathRequest {
+    Path path = 1;
+}
+
+message DeletePathResponse {}
+
+message ListPathRequest {
+    int32 table_type = 1;
+    Family family = 2;
+}
+
+message ListPathResponse {
+    Destination destination = 1;
+}
+
+message Destination {
+    string prefix = 1;
+    uint32 prefix_len = 2;
+    repeated Path paths = 3;
+}

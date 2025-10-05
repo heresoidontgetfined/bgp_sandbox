@@ -1,0 +1,24 @@
+FROM golang:1.23-alpine AS builder
+
+RUN apk add --no-cache git
+
+WORKDIR /app
+
+RUN go install github.com/osrg/gobgp/v3/cmd/gobgp@latest && \
+    go install github.com/osrg/gobgp/v3/cmd/gobgpd@latest
+
+FROM alpine:latest
+
+RUN apk add --no-cache ca-certificates
+
+COPY --from=builder /go/bin/gobgp /usr/local/bin/
+COPY --from=builder /go/bin/gobgpd /usr/local/bin/
+
+RUN mkdir -p /etc/gobgp
+
+COPY docker/start-gobgp.sh /start-gobgp.sh
+RUN chmod +x /start-gobgp.sh
+
+EXPOSE 50051 179
+
+CMD ["/start-gobgp.sh"]

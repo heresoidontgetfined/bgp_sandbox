@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>URL Params Test</title>
+</head>
+<body>
+    <h1>URL Parameters Test</h1>
+    <div id="output"></div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const initialPeerCount = parseInt(urlParams.get('peers')) || 4;
+        const bgpType = urlParams.get('type') || 'eBGP';
+        const localAS = parseInt(urlParams.get('as')) || 65001;
+
+        document.getElementById('output').innerHTML = `
+            <p>Peer Count: ${initialPeerCount}</p>
+            <p>BGP Type: ${bgpType}</p>
+            <p>Local AS: ${localAS}</p>
+            <p>Full URL: ${window.location.href}</p>
+        `;
+    </script>
+</body>
+</html>
