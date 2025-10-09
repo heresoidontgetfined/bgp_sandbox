@@ -106,7 +106,6 @@ var (
 	bgpAsciiText = lipgloss.NewStyle().
 		Foreground(purple).
 		Bold(true).
-		Align(lipgloss.Center).
 		Render(`
     ██████╗  ██████╗ ██████╗
     ██╔══██╗██╔════╝ ██╔══██╗
@@ -137,12 +136,13 @@ var (
     │ Opt Len   │         Optional Parameters...                    │
     └───────────────────────────────────────────────────────────────┘
 `)
-
+/*
 	subtitle = lipgloss.NewStyle().
 		Foreground(cyan).
 		Italic(true).
 		Align(lipgloss.Center).
 		Render("Educational Border Gateway Protocol Sandbox")
+*/
 )
 
 func initialModel() model {
@@ -291,11 +291,12 @@ func (m model) View() string {
 	}
 
 	// Header with logo and packet
-	header := lipgloss.JoinVertical(lipgloss.Center,
-		bgpAsciiText,
-		subtitle,
-		bgpPacketArt,
-	)
+	header := lipgloss.NewStyle().
+		Align(lipgloss.Center).
+		Render(lipgloss.JoinVertical(lipgloss.Left,
+			bgpAsciiText,
+			bgpPacketArt,
+		))
 
 	// Main configuration section
 	var sections []string
@@ -384,125 +385,51 @@ func (m model) renderHelp() string {
 		Render("📚 BGP Sandbox How-To Guide")
 
 	content := `
-  ╔══════════════════════════════════════════════════════════════════╗
-  ║                     GETTING STARTED                              ║
-  ╚══════════════════════════════════════════════════════════════════╝
+  ══════════════════════════════════════════════════════════════════
+                          GETTING STARTED
+  ══════════════════════════════════════════════════════════════════
 
-  1️⃣  LAUNCH THE SANDBOX
-     • Configure your network topology using the TUI
-     • Press "Launch Sandbox" to start the web interface
-     • The browser will open automatically at http://localhost:3000
+  1. Configure topology → 2. Press Enter → 3. Browser opens automatically
 
-  2️⃣  UNDERSTANDING THE INTERFACE
-     • Topology View: Interactive graph showing BGP peers
-     • Config Tab: Inject routes and configure policies
-     • Routes Tab: View routing tables and BGP attributes
+  ══════════════════════════════════════════════════════════════════
+                         BASIC OPERATIONS
+  ══════════════════════════════════════════════════════════════════
 
-  ╔══════════════════════════════════════════════════════════════════╗
-  ║                    BASIC OPERATIONS                              ║
-  ╚══════════════════════════════════════════════════════════════════╝
+  🔹 BGP SESSIONS: Click edges to enable (green) or disable (gray)
+  🔹 INJECT ROUTES: Select AS → Config tab → Enter prefix/nexthop
+  🔹 APPLY POLICIES: Select AS → Choose type → Set direction → Apply
+  🔹 VIEW NLRI: Click ketchup packets on edges to see route details
 
-  🔹 CREATING BGP SESSIONS
-     • Click on nodes in the topology to select AS
-     • Click on edges (lines) between nodes to establish peering
-     • Green lines = Established sessions
-     • Gray lines = Inactive sessions
+  ══════════════════════════════════════════════════════════════════
+                      WHERE'S MY ROUTE™ MODE
+  ══════════════════════════════════════════════════════════════════
 
-  🔹 INJECTING ROUTES
-     • Select an AS by clicking its node
-     • Go to Config tab
-     • Enter prefix (e.g., 192.168.1.0/24) and next hop
-     • Add communities (optional): 65001:100, 65001:200
-     • Click "Inject Prefix" to announce the route
+  🕵️  Debug challenge with randomized policies and injected routes
+  🔍 Troubleshooting: Check route tables, NLRI packets, and policies
 
-  🔹 APPLYING BGP POLICIES
-     • Select source AS
-     • Choose policy type:
-       - AS Path Prepend: Influence inbound routing
-       - Local Preference: Influence outbound routing
-       - MED: Suggest preferred entry point
-     • Set direction (import/export)
-     • Click "Apply Policy"
+  ══════════════════════════════════════════════════════════════════
+                         ADVANCED TOPICS
+  ══════════════════════════════════════════════════════════════════
 
-  ╔══════════════════════════════════════════════════════════════════╗
-  ║                  VIEWING ROUTE INFORMATION                       ║
-  ╚══════════════════════════════════════════════════════════════════╝
+  🎯 eBGP vs iBGP: Different AS vs Same AS (Mixed = both)
+  🎯 Communities: Route tags in AS:Value format (e.g., 65001:100)
+  🎯 AS Path Prepend: Makes paths longer, less preferred
+  🎯 Local Preference: Higher = more preferred (iBGP only)
 
-  🔸 ROUTE TABLES
-     • Switch to "Routes" tab after selecting an AS
-     • View all routes in the RIB
-     • See BGP attributes: AS Path, Communities, Local Pref, MED
-
-  🔸 BGP UPDATE MESSAGES
-     • Click on red "ketchup packet" icons on peering links
-     • View NLRI (Network Layer Reachability Information)
-     • See exactly what routes are being advertised
-     • Packets pulse when route updates occur!
-
-  ╔══════════════════════════════════════════════════════════════════╗
-  ║                    WHERE'S MY ROUTE™ MODE                        ║
-  ╚══════════════════════════════════════════════════════════════════╝
-
-  🕵️  CHALLENGE YOURSELF
-     • Enable "Where's My Route™ Mode" in the TUI
-     • System randomly applies import/export policies
-     • A default route is injected at one peer
-     • Your mission: Figure out why routes aren't reaching certain ASes!
-
-  🔍 TROUBLESHOOTING TECHNIQUES
-     1. Check route tables at each AS
-     2. Inspect NLRI packets to see what's being advertised
-     3. Look for AS path prepending affecting route preference
-     4. Check if policies are filtering routes
-     5. Verify BGP sessions are established (green lines)
-
-  ╔══════════════════════════════════════════════════════════════════╗
-  ║                      ADVANCED TOPICS                             ║
-  ╚══════════════════════════════════════════════════════════════════╝
-
-  🎯 eBGP vs iBGP
-     • eBGP: Different AS numbers, external peering
-     • iBGP: Same AS number, internal peering
-     • Mixed mode: Some peers share AS, others use separate AS
-
-  🎯 BGP Communities
-     • Tag routes with metadata (AS:Value format)
-     • Use for policy matching and route marking
-     • Example: 65001:100 could mean "learned from customer"
-
-  🎯 AS Path Prepending
-     • Add your own AS multiple times to the path
-     • Makes paths look "longer" and less preferred
-     • Use to influence inbound traffic
-
-  🎯 Local Preference
-     • Higher values are more preferred
-     • Only used within an AS (iBGP)
-     • Controls outbound traffic path selection
-
-  ╔══════════════════════════════════════════════════════════════════╗
-  ║                      QUICK TIPS                                  ║
-  ╚══════════════════════════════════════════════════════════════════╝
+  ══════════════════════════════════════════════════════════════════
+                           QUICK TIPS
+  ══════════════════════════════════════════════════════════════════
 
   💡 Routes update in real-time via WebSocket
-  💡 Click "Inject Prefix" multiple times to see update animations
-  💡 Use browser dev tools (F12) to see API calls and debug
-  💡 Restart with "make clean && make start" for fresh environment
-  💡 AS containers persist - use "make clean" to remove them
-  💡 Check PROJECT_MANAGEMENT.md for container lifecycle details
-
-  ╔══════════════════════════════════════════════════════════════════╗
-  ║                    NEED MORE HELP?                               ║
-  ╚══════════════════════════════════════════════════════════════════╝
-
-  📖 Check docs at: docs/
-  🐛 Report issues: github.com/your-repo/issues
-  💬 Questions? Read the README.md
+  💡 Delete policies with the ✕ button in Active Policies
+  💡 Use browser F12 dev tools to debug API calls
+  💡 Fresh start: make clean && make start
+  💡 Check README.md and PROJECT_MANAGEMENT.md for more details
 
 `
 
 	helpContent := lipgloss.NewStyle().
-		Foreground(white).
+		Foreground(cyan).  // Cyan works on both light and dark backgrounds
 		Render(content)
 
 	helpBox := helpBoxStyle.Render(helpContent)
